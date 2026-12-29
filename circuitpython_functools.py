@@ -28,6 +28,7 @@ __repo__ = "https://github.com/tekktrik/CircuitPython_functools.git"
 
 _cache_records = {}
 _lru_cache_records = {}
+_MISSING = object()
 
 
 class _ObjectMark:
@@ -128,6 +129,26 @@ def lru_cache(*args, **kwargs):
         raise SyntaxError("lru_cache syntax incorrect")
 
     return partial(_CachedFunc, maxsize)
+
+
+def reduce(function, iterable, initial=_MISSING):
+    """Combine items from left to right using a two-argument function.
+
+    Start with the first item if no initial value is supplied. An empty
+    iterable requires an initial value, which is returned unchanged.
+    """
+    items = iter(iterable)
+    if initial is _MISSING:
+        try:
+            initial = next(items)
+        except StopIteration:
+            raise TypeError(
+                "reduce() of empty iterable with no initial value"
+            ) from None
+
+    for item in items:
+        initial = function(initial, item)
+    return initial
 
 
 # Partial ported from the MicroPython library
